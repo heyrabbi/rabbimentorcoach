@@ -114,7 +114,7 @@
             font-size: 1.1rem;
         }
         
-        select {
+        select, .form-group input, textarea {
             width: 100%;
             padding: 1rem;
             border: 2px solid #e2e8f0;
@@ -123,13 +123,32 @@
             font-family: 'Gill Sans', 'Gill Sans MT', Calibri, sans-serif;
             background: white;
             color: #2d3748;
-            cursor: pointer;
             transition: border-color 0.3s;
         }
         
-        select:hover, select:focus {
+        select:hover, .form-group input:hover, textarea:hover,
+        select:focus, .form-group input:focus, textarea:focus {
             border-color: #1a4d70;
             outline: none;
+        }
+        
+        textarea {
+            line-height: 1.5;
+            resize: vertical;
+        }
+        
+        .hidden-field, [hidden] {
+            display: none !important;
+        }
+        
+        .email-button:disabled {
+            opacity: 0.6;
+            cursor: default;
+        }
+        
+        .email-button:focus-visible, .alt-contact.highlight {
+            outline: 3px solid #2563a8;
+            outline-offset: 3px;
         }
         
         .email-button {
@@ -150,12 +169,6 @@
             background: #2563a8;
             transform: translateY(-2px);
             box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-        }
-        
-        .info-text {
-            margin-top: 2rem;
-            font-style: italic;
-            color: #718096;
         }
         
         /* Alternative Contact */
@@ -230,23 +243,37 @@
         <p>I offer a free 30-minute consultation to explore whether this is a good fit. No pressure, no obligation—just an honest conversation about what your son needs and whether I'm the right person to help.</p>
         
         <!-- Contact Form -->
-        <div class="contact-form">
+        <form class="contact-form" id="contact-form" action="https://api.web3forms.com/submit" method="POST">
+            <input type="hidden" name="access_key" value="acaadbca-3305-4dac-bf5c-fe469d1915ad">
+            <input type="hidden" name="subject" id="subject" value="Rabbi Mentor Coach">
+            <input type="checkbox" name="botcheck" class="hidden-field" tabindex="-1" autocomplete="off" aria-hidden="true">
             <div class="form-group">
                 <label for="contact-type">I am a:</label>
-                <select id="contact-type">
+                <select id="contact-type" name="I am a" required>
                     <option value="">Select one...</option>
-                    <option value="parent">Concerned Parent</option>
-                    <option value="rabbi">Rabbi or Educator</option>
-                    <option value="young-man">Young Man</option>
+                    <option>Concerned Parent</option>
+                    <option>Rabbi or Educator</option>
+                    <option>Young Man</option>
                 </select>
             </div>
-            <button class="email-button" onclick="sendEmail()">Send Email to Get Started</button>
-        </div>
-        
-        <p class="info-text">When you click the button above, your email client will open with a pre-filled subject line. Simply add your message and send!</p>
+            <div class="form-group">
+                <label for="name">Name</label>
+                <input type="text" id="name" name="name" autocomplete="name" required>
+            </div>
+            <div class="form-group">
+                <label for="email">Email</label>
+                <input type="email" id="email" name="email" autocomplete="email" required>
+            </div>
+            <div class="form-group">
+                <label for="message">What's going on, what the concerns are, what you're hoping for</label>
+                <textarea id="message" name="message" rows="6" required></textarea>
+            </div>
+            <button class="email-button" type="submit">Get Started</button>
+        </form>
+        <p class="contact-form sent" id="sent" role="status" tabindex="-1" hidden>I typically respond within 24 hours. Looking forward to connecting with you.</p>
         
         <!-- Alternative Contact -->
-        <div class="alt-contact">
+        <div class="alt-contact" id="direct" tabindex="-1">
             <h3>Prefer to reach out directly?</h3>
             <p><strong>Email:</strong> heyrabbi@gmail.com</p>
             <p style="margin-top: 1rem; font-size: 1rem; color: #4a5568;">I typically respond within 24 hours. Looking forward to connecting with you.</p>
@@ -262,26 +289,34 @@
     </footer>
 
     <script>
-        function sendEmail() {
-            const contactType = document.getElementById('contact-type').value;
-            
-            if (!contactType) {
-                alert('Please select who you are before sending email.');
-                return;
+        const form = document.getElementById('contact-form');
+        form.addEventListener('submit', async function (e) {
+            e.preventDefault();
+            const button = form.querySelector('button');
+            const direct = document.getElementById('direct');
+            const type = document.getElementById('contact-type').value;
+            document.getElementById('subject').value = 'Contact from a ' + type;
+            button.disabled = true;
+            direct.classList.remove('highlight');
+            try {
+                const res = await fetch(form.action, {
+                    method: 'POST',
+                    headers: { Accept: 'application/json' },
+                    body: new FormData(form)
+                });
+                const data = await res.json();
+                if (!res.ok || !data.success) throw new Error('not sent');
+                form.hidden = true;
+                const sent = document.getElementById('sent');
+                sent.hidden = false;
+                sent.focus();
+            } catch (err) {
+                // Nothing typed is lost; point to the direct email address instead
+                button.disabled = false;
+                direct.classList.add('highlight');
+                direct.focus();
             }
-            
-            let subject = '';
-            
-            if (contactType === 'parent') {
-                subject = 'Contact from a Concerned Parent';
-            } else if (contactType === 'rabbi') {
-                subject = 'Contact from a Rabbi or Educator';
-            } else if (contactType === 'young-man') {
-                subject = 'Contact from a Young Man';
-            }
-            
-            window.location.href = 'mailto:heyrabbi@gmail.com?subject=' + encodeURIComponent(subject);
-        }
+        });
     </script>
 </body>
 </html>
