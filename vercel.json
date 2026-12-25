@@ -1,3 +1,15 @@
 {
-  "cleanUrls": true
+  "redirects": [
+    { "source": "/index.html", "destination": "/", "permanent": true },
+    { "source": "/about.html", "destination": "/about", "permanent": true },
+    { "source": "/services.html", "destination": "/services", "permanent": true },
+    { "source": "/for-rabbis.html", "destination": "/for-rabbis", "permanent": true },
+    { "source": "/contact.html", "destination": "/contact", "permanent": true }
+  ],
+  "rewrites": [
+    { "source": "/about", "destination": "/about.html" },
+    { "source": "/services", "destination": "/services.html" },
+    { "source": "/for-rabbis", "destination": "/for-rabbis.html" },
+    { "source": "/contact", "destination": "/contact.html" }
+  ]
 }
